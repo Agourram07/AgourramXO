@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XO — Pixel Tic-Tac-Toe</title>
+<meta name="description" content="A pixel arcade tic-tac-toe game. Play a friend or face the computer, easy or hard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --orange:#ff5e24; --ember:#6c3200; --cloud:#e3f1fe; --ink:#232629;
+  --paper:#ffffff; --slate:#5c6066; --ash:#989ea4;
+  --shadow:rgba(15,34,52,.01) 0 27px 11px, rgba(15,34,52,.02) 0 15px 9px, rgba(15,34,52,.04) 0 7px 7px, rgba(15,34,52,.04) 0 2px 4px;
+  --ring:rgba(255,94,36,.17) 0 .5px .5px .5px inset, rgba(153,37,18,.2) 0 -1px .5px inset, rgb(255,94,36) 0 0 0 1px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Manrope',system-ui,sans-serif;background:var(--cloud);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;max-width:1200px;width:100%;margin:0 auto}
+.logo{font-weight:800;font-size:18px;letter-spacing:-.02em}
+.logo span{color:var(--orange)}
+.pill{background:var(--orange);color:#fff;font-weight:500;font-size:14px;border-radius:6px;padding:6px 12px}
+main{flex:1;width:100%;max-width:1200px;margin:0 auto;padding:24px 16px 64px;position:relative;text-align:center}
+.cloud{position:absolute;image-rendering:pixelated;pointer-events:none;opacity:.95}
+.cloud.left{left:8px;top:24px}
+.cloud.right{right:8px;top:120px;transform:scaleX(-1)}
+.cloud.low{left:24px;bottom:24px}
+h1{font-family:'Jersey 10',sans-serif;font-size:clamp(60px,14vw,96px);line-height:.8;letter-spacing:-.03em;font-weight:400}
+h1 .accent{color:var(--orange)}
+.sub{color:var(--slate);font-size:16px;line-height:1.5;max-width:560px;margin:16px auto 32px}
+.card{background:var(--paper);border:1px solid var(--cloud);border-radius:16px;box-shadow:var(--shadow);padding:24px;max-width:520px;margin:0 auto;text-align:left}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button{font-family:'Manrope',sans-serif;font-weight:500;font-size:16px;border-radius:6px;padding:8px 16px;cursor:pointer;border:1px solid var(--cloud);background:transparent;color:var(--ink)}
+button:hover{border-color:var(--orange);color:var(--orange)}
+button.active{background:var(--orange);color:#fff;border-color:var(--orange);box-shadow:var(--ring)}
+button.primary{background:var(--orange);color:#fff;border-color:var(--orange);padding:16px 32px;width:100%;margin-top:16px}
+button.primary:hover{color:#fff;filter:brightness(1.05)}
+.score{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px;text-align:center}
+.score div{background:var(--cloud);border-radius:12px;padding:12px 8px}
+.score b{font-family:'Jersey 10',sans-serif;font-weight:400;font-size:36px;line-height:1;display:block}
+.score small{color:var(--slate);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.score .x b{color:var(--orange)}
+.status{font-weight:700;font-size:18px;text-align:center;margin-bottom:16px;min-height:28px}
+.status .accent{color:var(--orange)}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cell{aspect-ratio:1;background:var(--cloud);border:1px solid var(--cloud);border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.cell:hover{border-color:var(--orange)}
+.cell svg{width:62%;height:62%;image-rendering:pixelated}
+.cell.win{background:var(--orange);border-color:var(--orange)}
+.cell.win svg *{fill:#fff}
+.cell:disabled{cursor:default}
+.round{text-align:center;color:var(--ash);font-size:14px;margin-top:16px;font-weight:600}
+footer{background:var(--ember);color:#f5e6dc;padding:48px 24px;text-align:center;font-size:14px}
+footer .logo{color:#fff;margin-bottom:8px}
+@media(max-width:640px){.cloud{display:none}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">xo<span>.</span></div>
+  <div class="pill">Pixel arcade</div>
+</header>
+<main>
+  <svg class="cloud left" width="112" height="64" viewBox="0 0 14 8" shape-rendering="crispEdges" aria-hidden="true"><g fill="#ffffff"><rect x="3" y="1" width="5" height="1"/><rect x="2" y="2" width="9" height="1"/><rect x="1" y="3" width="12" height="2"/><rect x="2" y="5" width="10" height="1"/></g><g fill="#e3f1fe"><rect x="2" y="6" width="10" height="1"/></g><g fill="#5c6066"><rect x="3" y="7" width="8" height="1"/></g></svg>
+  <svg class="cloud right" width="96" height="56" viewBox="0 0 14 8" shape-rendering="crispEdges" aria-hidden="true"><g fill="#ffffff"><rect x="3" y="1" width="5" height="1"/><rect x="2" y="2" width="9" height="1"/><rect x="1" y="3" width="12" height="2"/><rect x="2" y="5" width="10" height="1"/></g><g fill="#5c6066"><rect x="3" y="6" width="8" height="1"/></g></svg>
+  <svg class="cloud low" width="80" height="48" viewBox="0 0 14 8" shape-rendering="crispEdges" aria-hidden="true"><g fill="#ffffff"><rect x="3" y="1" width="5" height="1"/><rect x="2" y="2" width="9" height="1"/><rect x="1" y="3" width="12" height="2"/><rect x="2" y="5" width="10" height="1"/></g><g fill="#5c6066"><rect x="3" y="6" width="8" height="1"/></g></svg>
+
+  <h1>XO<br><span class="accent">ON CLOUDS</span></h1>
+  <p class="sub">Tic-tac-toe, pressed onto cloud paper. Play a friend on the same screen, or face the computer. Hard mode never loses, so a draw is a win.</p>
+
+  <section class="card" aria-label="Game">
+    <div class="modes" role="group" aria-label="Game mode">
+      <button data-mode="friend">2 Players</button>
+      <button data-mode="easy" class="active">Computer, easy</button>
+      <button data-mode="hard">Computer, hard</button>
+    </div>
+    <div class="score">
+      <div class="x"><small>X wins</small><b id="scoreX">0</b></div>
+      <div><small>Draws</small><b id="scoreD">0</b></div>
+      <div><small>O wins</small><b id="scoreO">0</b></div>
+    </div>
+    <p class="status" id="status">Your turn, <span class="accent">X</span></p>
+    <div class="board" id="board"></div>
+    <button class="primary" id="restart">New round</button>
+    <p class="round" id="round">Round 1</p>
+  </section>
+</main>
+<footer>
+  <div class="logo">xo<span>.</span></div>
+  <p>An 8-bit arcade floating on cloud paper. One file, no build step, works offline after fonts load.</p>
+</footer>
+<script>
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const X_SVG='<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-label="X"><g fill="#ff5e24"><rect x="1" y="1" width="2" height="2"/><rect x="7" y="1" width="2" height="2"/><rect x="3" y="3" width="2" height="2"/><rect x="5" y="3" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="3" y="5" width="2" height="2"/><rect x="5" y="5" width="2" height="2"/><rect x="1" y="7" width="2" height="2"/><rect x="7" y="7" width="2" height="2"/></g></svg>';
+const O_SVG='<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-label="O"><g fill="#232629"><rect x="3" y="1" width="4" height="2"/><rect x="1" y="3" width="2" height="4"/><rect x="7" y="3" width="2" height="4"/><rect x="3" y="7" width="4" height="2"/></g></svg>';
+let board,turn,over,mode='easy',round=1,starter='X';
+const score={X:0,O:0,D:0};
+const boardEl=document.getElementById('board'),statusEl=document.getElementById('status');
+const cells=[];
+for(let i=0;i<9;i++){
+  const b=document.createElement('button');
+  b.className='cell';b.type='button';b.setAttribute('aria-label','Cell '+(i+1));
+  b.addEventListener('click',()=>move(i));
+  boardEl.appendChild(b);cells.push(b);
+}
+function winner(bd){
+  for(const line of LINES){
+    const [a,b,c]=line;
+    if(bd[a]&&bd[a]===bd[b]&&bd[a]===bd[c])return{mark:bd[a],line};
+  }
+  return bd.every(Boolean)?{mark:'D',line:[]}:null;
+}
+function render(winLine){
+  cells.forEach((cell,i)=>{
+    cell.innerHTML=board[i]==='X'?X_SVG:board[i]==='O'?O_SVG:'';
+    cell.classList.toggle('win',!!(winLine&&winLine.includes(i)));
+    cell.disabled=over||!!board[i];
+  });
+  document.getElementById('scoreX').textContent=score.X;
+  document.getElementById('scoreO').textContent=score.O;
+  document.getElementById('scoreD').textContent=score.D;
+  document.getElementById('round').textContent='Round '+round;
+}
+function setStatus(html){statusEl.innerHTML=html}
+function newRound(){
+  board=Array(9).fill('');over=false;turn=starter;
+  render(null);
+  setStatus(turn==='X'?'Your turn, <span class="accent">X</span>':'O starts this round');
+  maybeComputer();
+}
+function move(i){
+  if(over||board[i])return;
+  if(mode!=='friend'&&turn==='O')return;
+  place(i);
+}
+function place(i){
+  board[i]=turn;
+  const w=winner(board);
+  if(w){
+    over=true;score[w.mark]++;
+    render(w.line);
+    setStatus(w.mark==='D'?'Draw. The clouds win this one.':(w.mark==='X'?'<span class="accent">X</span> wins the round':'O wins the round'));
+    starter=starter==='X'?'O':'X';
+    return;
+  }
+  turn=turn==='X'?'O':'X';
+  render(null);
+  setStatus(mode==='friend'?('Turn: '+(turn==='X'?'<span class="accent">X</span>':'O')):(turn==='X'?'Your turn, <span class="accent">X</span>':'Computer is thinking'));
+  maybeComputer();
+}
+function maybeComputer(){
+  if(mode==='friend'||over||turn!=='O')return;
+  setTimeout(()=>{if(!over&&turn==='O')place(computerMove())},420);
+}
+function emptyCells(bd){return bd.map((v,i)=>v?'':i).filter(v=>v!=='')}
+function computerMove(){
+  const empty=emptyCells(board);
+  if(mode==='easy'&&Math.random()<0.65)return empty[Math.floor(Math.random()*empty.length)];
+  let best=-Infinity,bestMove=empty[0];
+  for(const i of empty){
+    board[i]='O';
+    const s=minimax(board,false);
+    board[i]='';
+    if(s>best){best=s;bestMove=i}
+  }
+  return bestMove;
+}
+function minimax(bd,isMax){
+  const w=winner(bd);
+  if(w)return w.mark==='O'?10:w.mark==='X'?-10:0;
+  const empty=emptyCells(bd);
+  if(isMax){
+    let best=-Infinity;
+    for(const i of empty){bd[i]='O';best=Math.max(best,minimax(bd,false));bd[i]=''}
+    return best;
+  }
+  let best=Infinity;
+  for(const i of empty){bd[i]='X';best=Math.min(best,minimax(bd,true));bd[i]=''}
+  return best;
+}
+document.querySelectorAll('[data-mode]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('[data-mode]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    mode=btn.dataset.mode;
+    score.X=score.O=score.D=0;round=1;starter='X';
+    newRound();
+  });
+});
+document.getElementById('restart').addEventListener('click',()=>{round++;newRound()});
+newRound();
+</script>
+</body>
+</html>
